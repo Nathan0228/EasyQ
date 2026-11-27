@@ -1,4 +1,10 @@
 export const internalTools = {
+  vonbell: {
+    href: "/vonbell",
+    createdAt: "2026-11-27T12:00:00+08:00",
+    zh: { name: "VonBell", description: "搜索加密货币，按持仓状态查看买入观察与卖出风险预警。" },
+    en: { name: "VonBell", description: "Search cryptocurrencies and get buy-watch or sell-risk alerts based on what you hold." },
+  },
   traval: {
     href: "/traval",
     createdAt: "2026-11-19T23:17:25+08:00",

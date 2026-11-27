@@ -5,9 +5,8 @@ import { InternalToolCard } from "@/components/tool-card";
 import { useApp } from "@/context/app-context";
 import type { InternalTool } from "@/lib/internal-tools";
 
-// There are two tools, so the same neighbor previews Traval on both sides.
-const slides = ["questions", "traval", "questions"] satisfies InternalTool[];
-export const internalToolCount = new Set(slides).size;
+const slides = ["traval", "vonbell", "questions"] satisfies InternalTool[];
+export const internalToolCount = slides.length;
 const gap = 12;
 const initialIndex = 1;
 const carouselPadding = 20;

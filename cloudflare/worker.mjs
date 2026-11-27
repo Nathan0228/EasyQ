@@ -1,7 +1,8 @@
 import { blogFallbackMetadata, getArticleMetadata, getArticleSlug, getPageMetadata, siteOrigin } from "../src/lib/page-metadata.mjs";
+import { proxyVonbell } from "./vonbell.mjs";
 
 const methods = new Set(["GET", "HEAD", "POST", "PUT", "DELETE", "OPTIONS"]);
-const sitemapPaths = ["/", "/blog", "/tools", "/traval", "/ask"];
+const sitemapPaths = ["/", "/blog", "/tools", "/traval", "/vonbell", "/ask"];
 const postPageSize = 50;
 // The Workers Free plan allows 50 upstream requests per invocation.
 const maxPostPages = 50;
@@ -148,6 +149,9 @@ async function sitemap(env, requestOrigin) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === "/api/vonbell" || url.pathname.startsWith("/api/vonbell/")) {
+      return proxyVonbell(request, url, env);
+    }
     if (url.pathname === "/sitemap.xml") {
       if (request.method !== "GET" && request.method !== "HEAD") {
         return new Response(null, { status: 405, headers: { Allow: "GET, HEAD" } });

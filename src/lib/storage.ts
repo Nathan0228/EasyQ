@@ -7,6 +7,7 @@ export const STORAGE_KEYS = {
   theme: "easyq.theme.v1",
   passcode: "easyq.passcode.v1",
   traval: "easyq.traval.v1",
+  vonbell: "easyq.vonbell.v1",
 } as const;
 
 export async function getStored(key: string): Promise<string | null> {

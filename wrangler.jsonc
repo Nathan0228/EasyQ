@@ -6,6 +6,10 @@
   "vars": {
     "API_ORIGIN": "https://easyq-api.findingai.top"
   },
+  "ratelimits": [
+    { "name": "VONBELL_READ_LIMIT", "namespace_id": "211601", "simple": { "limit": 24, "period": 60 } },
+    { "name": "VONBELL_WRITE_LIMIT", "namespace_id": "211602", "simple": { "limit": 6, "period": 60 } }
+  ],
   "assets": {
     "binding": "ASSETS",
     "directory": "./dist",
@@ -13,7 +17,7 @@
     "run_worker_first": [
       "/api", "/api/*", "/sitemap.xml",
       "/", "/blog", "/blog/*", "/tools", "/tools/", "/traval", "/traval/",
-      "/ask", "/ask/", "/tags", "/tags/"
+      "/ask", "/ask/", "/tags", "/tags/", "/vonbell", "/vonbell/"
     ]
   }
 }

@@ -35,6 +35,10 @@ yarn-error.*
 # local env files
 .env
 .env*.local
+.dev.vars*
+__pycache__/
+/vonbell/*.sqlite3*
+/vonbell
 
 # typescript
 *.tsbuildinfo

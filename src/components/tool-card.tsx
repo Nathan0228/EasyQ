@@ -23,6 +23,7 @@ export function ToolIcon({ uri, name, plain = false }: { uri?: string; name: str
   </View>;
 }
 const internalColors = {
+  vonbell: { light: ["#FAFBF5", "#E4EEE0"], dark: ["#29392F", "#202A24"] },
   traval: { light: ["#F9FBFA", "#E5EFEB"], dark: ["#293632", "#222D2B"] },
   questions: { light: ["#FCFCF6", "#EBF0E4"], dark: ["#2E382F", "#252E27"] },
 } as const;
@@ -65,6 +66,11 @@ export function InternalToolCard({ tool, active }: { tool: InternalTool; active:
               strokeWidth={1.55} strokeLinecap="round" {...decorativeSvgProps}>
               <Circle cx={12} cy={12} r={9} />
               <Path d="M3 12h18M12 3c2.1 2.4 3.2 5.4 3.2 9s-1.1 6.6-3.2 9c-2.1-2.4-3.2-5.4-3.2-9S9.9 5.4 12 3Z" />
+            </Svg>
+          ) : tool === "vonbell" ? (
+            <Svg width={26} height={26} viewBox="0 0 24 24" fill="none" stroke={colors.accent}
+              strokeWidth={1.65} strokeLinecap="round" strokeLinejoin="round" {...decorativeSvgProps}>
+              <Path d="M3 5v14h18M6 15l4-5 4 2 6-6m-4 0h4v4" />
             </Svg>
           ) : <AppIcon name="message" size={25} color={colors.accent} />}
         </View>
