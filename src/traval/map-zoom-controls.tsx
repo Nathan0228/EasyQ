@@ -4,13 +4,21 @@ import { AppText } from "@/components/app-text";
 import { useApp } from "@/context/app-context";
 import { mapZoomStep, maxMapScale } from "./map-transform";
 
-export type MapViewportProps = { aspect: number; water: string; legend: ReactNode; children: ReactNode };
+export type LayerControl = { text: string; label: string; onPress: () => void };
+export type MapViewportProps = {
+  aspect: number;
+  water: string;
+  legend: ReactNode;
+  layerControl?: LayerControl;
+  children: ReactNode;
+};
 
-export function MapZoomControls({ scale, onZoom, onReset, legend }: {
+export function MapZoomControls({ scale, onZoom, onReset, legend, layerControl }: {
   scale: number;
   onZoom: (factor: number) => void;
   onReset: () => void;
   legend: ReactNode;
+  layerControl?: LayerControl;
 }) {
   const { language } = useApp();
   const zh = language === "zh";
@@ -18,6 +26,7 @@ export function MapZoomControls({ scale, onZoom, onReset, legend }: {
     <View className="flex-row flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 pt-3 sm:px-5">
       {legend}
       <View className="ml-auto flex-row items-center gap-1.5">
+        {layerControl && <ZoomButton {...layerControl} disabled={false} />}
         <ZoomButton label={zh ? "缩小地图" : "Zoom out"} text="−" disabled={scale <= 1}
           onPress={() => onZoom(1 / mapZoomStep)} />
         <ZoomButton label={zh ? "放大地图" : "Zoom in"} text="+" disabled={scale >= maxMapScale}

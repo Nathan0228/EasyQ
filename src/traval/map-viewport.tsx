@@ -10,7 +10,7 @@ export function MapGestureRoot({ children }: { children: ReactNode }) {
   return <GestureHandlerRootView style={{ flex: 1 }}>{children}</GestureHandlerRootView>;
 }
 
-export function MapViewport({ aspect, water, legend, children }: MapViewportProps) {
+export function MapViewport({ aspect, water, legend, layerControl, children }: MapViewportProps) {
   const dimensions = useSharedValue({ width: 0, height: 0 });
   const transform = useSharedValue(fullMap);
   const pinchStart = useSharedValue<{ transform: MapTransform; focal: Point } | null>(null);
@@ -83,7 +83,7 @@ export function MapViewport({ aspect, water, legend, children }: MapViewportProp
           </View>
         </GestureDetector>
       </View>
-      <MapZoomControls scale={scale} legend={legend} onReset={() => update(fullMap)} onZoom={factor => {
+      <MapZoomControls scale={scale} legend={legend} layerControl={layerControl} onReset={() => update(fullMap)} onZoom={factor => {
         const current = transform.get();
         update(zoomMap(current, current.scale * factor, dimensions.get(), aspect));
       }} />

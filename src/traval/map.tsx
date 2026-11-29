@@ -3,10 +3,12 @@ import { AppButton } from "@/components/ui";
 import { useApp } from "@/context/app-context";
 import { memo, useEffect, useState } from "react";
 import { ActivityIndicator, Platform, View } from "react-native";
-import Svg, { Circle, Path } from "react-native-svg";
+import Svg, { Circle, G, Path } from "react-native-svg";
 import { MapViewport } from "./map-viewport";
+import type { LayerControl } from "./map-zoom-controls";
 import {
   baseMaps,
+  isDomestic,
   loadSubdivision,
   placeName,
   placesById,
@@ -28,6 +30,25 @@ type MapProps = {
   onSelect: (id: string) => void;
 };
 
+const chinaLayers = [
+  { level: "province", zh: "省份", en: "Provinces" },
+  { level: "city", zh: "市区", en: "Cities" },
+  { level: "county", zh: "县区", en: "Counties" },
+] as const;
+
+type DetailLayer = "city" | "county";
+type Shapes = MapGeometry["shapes"];
+const detailLoaders: Record<DetailLayer, () => Promise<Shapes>> = {
+  city: () => import("./atlas/china-cities.json").then(module => module.default),
+  county: () => import("./atlas/china-counties.json").then(module => module.default),
+};
+
+function categoryColors(info?: PlaceActivity) {
+  return categoryIds
+    .filter((category) => info?.categories.has(category))
+    .map((category) => categories[category].color);
+}
+
 const RegionPath = Platform.OS === "web" ? "path" : Path;
 const RegionDot = Platform.OS === "web" ? "circle" : Circle;
 
@@ -45,6 +66,7 @@ export function TravalMap({
   activity,
   onSelect,
 }: MapProps) {
+  const [layerIndex, setLayerIndex] = useState(0);
   if (subdivision) {
     return (
       <SubdivisionMap
@@ -57,6 +79,10 @@ export function TravalMap({
       />
     );
   }
+  if (mode === "china") {
+    return <ChinaOverview selected={selected} activity={activity} onSelect={onSelect}
+      layerIndex={layerIndex} onCycle={() => setLayerIndex(index => (index + 1) % chinaLayers.length)} />;
+  }
   return (
     <MapDrawing
       key={mode}
@@ -67,6 +93,52 @@ export function TravalMap({
       onSelect={onSelect}
     />
   );
+}
+
+function ChinaOverview({ layerIndex, onCycle, activity, ...props }: Pick<MapProps, "selected" | "activity" | "onSelect"> & {
+  layerIndex: number;
+  onCycle: () => void;
+}) {
+  const { colors, language } = useApp();
+  const zh = language === "zh";
+  const layer = chinaLayers[layerIndex];
+  const next = chinaLayers[(layerIndex + 1) % chinaLayers.length][language];
+  const detail = layer.level === "province" ? null : layer.level;
+  const [loaded, setLoaded] = useState<Partial<Record<DetailLayer, Shapes | null>>>({});
+  const shapes = detail ? loaded[detail] : undefined;
+  const needsDetail = detail !== null && [...activity.keys()].some(isDomestic);
+
+  useEffect(() => {
+    if (!detail || !needsDetail || shapes !== undefined) return;
+    let active = true;
+    detailLoaders[detail]().then(value => {
+      if (active) setLoaded(current => ({ ...current, [detail]: value }));
+    }).catch(() => {
+      if (active) setLoaded(current => ({ ...current, [detail]: null }));
+    });
+    return () => { active = false; };
+  }, [detail, needsDetail, shapes]);
+
+  return <>
+    <MapDrawing {...props} geometry={baseMaps.china} mode="china" activity={activity}
+      highlightedShapes={detail ? (shapes ?? []) : undefined}
+      layerControl={{
+        text: layer[language],
+        label: zh ? `当前图层：${layer.zh}，切换到${next}` : `Current layer: ${layer.en}. Switch to ${next}`,
+        onPress: onCycle,
+      }} />
+    {detail && needsDetail && !shapes && (
+      <View className="flex-row flex-wrap items-center gap-2 px-4 pt-2 sm:px-5">
+        <AppText accessibilityLiveRegion="polite" className="text-xs" style={{ color: colors.secondary }}>
+          {shapes === null
+            ? (zh ? "图层加载失败" : "Could not load layer")
+            : (zh ? `正在加载${layer.zh}图层` : `Loading ${layer.en.toLowerCase()}`)}
+        </AppText>
+        {shapes === null && <AppButton compact variant="secondary" label={zh ? "重试" : "Retry"}
+          onPress={() => setLoaded(current => ({ ...current, [detail]: undefined }))} />}
+      </View>
+    )}
+  </>;
 }
 
 function SubdivisionMap({
@@ -143,8 +215,12 @@ const MapDrawing = memo(function MapDrawing({
   selected,
   activity,
   onSelect,
+  highlightedShapes,
+  layerControl,
 }: Omit<MapProps, "subdivision"> & {
   geometry: MapGeometry;
+  highlightedShapes?: Shapes;
+  layerControl?: LayerControl;
 }) {
   const { colors, theme, language } = useApp();
   const water = theme === "dark" ? "#1B2B29" : "#EDF3ED";
@@ -152,19 +228,17 @@ const MapDrawing = memo(function MapDrawing({
   const border = theme === "dark" ? "#263A33" : "#F5F8F0";
   const selection = theme === "dark" ? "#F5DFB6" : "#243C33";
   const shapes = geometry.shapes.map((shape) => {
-    const info = activity.get(shape.id);
-    const categoryColors = categoryIds
-      .filter((category) => info?.categories.has(category))
-      .map((category) => categories[category].color);
+    const info = highlightedShapes === undefined ? activity.get(shape.id) : undefined;
+    const fills = categoryColors(info);
     const visits = info?.visits ?? 0;
     const fill = visits
       ? visitColors[Math.min(visits, visitColors.length) - 1]
-      : (categoryColors[0] ?? land);
+      : (fills[0] ?? land);
     const place = placesById.get(shape.id);
     const label = place ? placeName(place, language) : shape.id;
     return {
       ...shape,
-      categoryColors,
+      categoryColors: fills,
       fill,
       label,
       select: () => onSelect(shape.id),
@@ -184,6 +258,7 @@ const MapDrawing = memo(function MapDrawing({
       aspect={geometry.width / geometry.height}
       water={water}
       legend={<MapLegend mode={mode} />}
+      layerControl={layerControl}
     >
       <Svg
         width="100%"
@@ -256,6 +331,20 @@ const MapDrawing = memo(function MapDrawing({
               />
             )),
           )}
+        {highlightedShapes?.map(shape => {
+          const info = activity.get(shape.id);
+          if (!info?.categories.size) return null;
+          const fills = categoryColors(info);
+          const place = placesById.get(shape.id);
+          const label = place ? placeName(place, language) : shape.id;
+          return <G key={shape.id} aria-label={label} pointerEvents="none">
+            {shape.d && <Path d={shape.d} fill={fills[0]} fillRule="evenodd" stroke={border} strokeWidth={0.7} />}
+            {(shape.small || !shape.d || fills.length > 1) && fills.map((fill, index) => (
+              <Circle key={fill} cx={shape.x + (index - (fills.length - 1) / 2) * 7}
+                cy={shape.y} r={3.7} fill={fill} stroke={water} strokeWidth={0.9} />
+            ))}
+          </G>;
+        })}
       </Svg>
     </MapViewport>
   );

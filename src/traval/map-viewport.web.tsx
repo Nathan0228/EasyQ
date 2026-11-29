@@ -21,7 +21,7 @@ function pinchPosition([first, second]: Point[]) {
   };
 }
 
-export function MapViewport({ aspect, water, legend, children }: MapViewportProps) {
+export function MapViewport({ aspect, water, legend, layerControl, children }: MapViewportProps) {
   const frame = useRef<HTMLDivElement>(null);
   const current = useRef(fullMap);
   const [transform, setTransform] = useState(fullMap);
@@ -124,7 +124,7 @@ export function MapViewport({ aspect, water, legend, children }: MapViewportProp
           {children}
         </div>
       </div>
-      <MapZoomControls scale={transform.scale} legend={legend} onReset={() => {
+      <MapZoomControls scale={transform.scale} legend={legend} layerControl={layerControl} onReset={() => {
         pointers.current.clear();
         gesture.current = null;
         update(fullMap);
