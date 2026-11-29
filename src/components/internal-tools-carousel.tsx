@@ -5,18 +5,16 @@ import { InternalToolCard } from "@/components/tool-card";
 import { useApp } from "@/context/app-context";
 import type { InternalTool } from "@/lib/internal-tools";
 
-const slides = ["traval", "vonbell", "questions"] satisfies InternalTool[];
-export const internalToolCount = slides.length;
 const gap = 12;
-const initialIndex = 1;
 const carouselPadding = 20;
 const cardInset = 36;
 const sideShift = 21;
 
-export function InternalToolsCarousel() {
+export function InternalToolsCarousel({ slides }: { slides: readonly InternalTool[] }) {
   const { colors, language } = useApp();
   const { width: windowWidth } = useWindowDimensions();
-  const showControls = Platform.OS === "web" && windowWidth >= 768;
+  const showControls = slides.length > 1 && Platform.OS === "web" && windowWidth >= 768;
+  const initialIndex = Math.max(0, slides.indexOf("vonbell"));
   const [reduceMotion, setReduceMotion] = useState(false);
   const [width, setWidth] = useState(0);
   const [activeIndex, setActiveIndex] = useState(initialIndex);
@@ -69,6 +67,7 @@ export function InternalToolsCarousel() {
           ref={scrollRef}
           nativeID="internal-tools-rail"
           horizontal
+          scrollEnabled={slides.length > 1}
           showsHorizontalScrollIndicator={false}
           scrollEventThrottle={16}
           decelerationRate="fast"
@@ -90,7 +89,7 @@ export function InternalToolsCarousel() {
             const scale = offset.interpolate({ inputRange, outputRange: [1.02, 0.96, 1.02], extrapolate: "clamp" });
             return (
               <View
-                key={index}
+                key={tool}
                 className="tool-carousel-slide"
                 pointerEvents={active ? "auto" : "none"}
                 style={{ width: slideWidth, alignItems: "center", zIndex: active ? 0 : 1 }}

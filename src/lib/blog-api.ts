@@ -1,5 +1,6 @@
 import type { ArticleReading, BlogPost, PostInput, PostPage } from "@/types/blog";
-import type { ExternalTool, ToolInput } from "@/types/tool";
+import type { InternalTool } from "@/lib/internal-tools";
+import type { ExternalTool, ToolDirectory, ToolInput } from "@/types/tool";
 import { createReadCache, type CacheStorage } from "@/lib/read-cache";
 import { Platform } from "react-native";
 
@@ -29,10 +30,23 @@ function isPublicPost(value: unknown): value is BlogPost {
 function isPostPage(value: unknown): value is PostPage {
   return isRecord(value) && Array.isArray(value.posts) && value.posts.every(isPublicPost) && typeof value.hasMore === "boolean";
 }
-function isToolList(value: unknown): value is { tools: ExternalTool[] } {
+function isToolList(value: unknown): value is Pick<ToolDirectory, "tools"> {
   return isRecord(value) && Array.isArray(value.tools) && value.tools.every(tool => isRecord(tool)
     && ["id", "name", "description", "url", "iconUrl", "createdAt", "updatedAt"].every(key => typeof tool[key] === "string")
-    && /^https?:\/\//.test(tool.url as string) && typeof tool.version === "number");
+    && /^https?:\/\//.test(tool.url as string) && typeof tool.version === "number"
+    && (tool.hidden === undefined || typeof tool.hidden === "boolean"));
+}
+function isToolDirectory(value: unknown): value is ToolDirectory {
+  return isToolList(value) && "hiddenInternalTools" in value && Array.isArray(value.hiddenInternalTools)
+    && value.hiddenInternalTools.every(id => typeof id === "string");
+}
+
+function parseToolDirectory(data: unknown, allowLegacy = false): ToolDirectory {
+  if (isToolDirectory(data)) return data;
+  if (allowLegacy && isToolList(data) && !("hiddenInternalTools" in data)) {
+    return { tools: data.tools, hiddenInternalTools: [] };
+  }
+  throw new ApiError("工具接口返回格式不正确，请检查 API 域名是否指向 EasyQ 后端。", 502);
 }
 const articles = createReadCache<BlogPost>();
 const reading = createReadCache<ArticleReading>();
@@ -43,7 +57,7 @@ const postArchive = createReadCache<BlogPost[]>(60000, 1, {
   storage: publicStorage("post-archive"),
   validate: (value): value is BlogPost[] => Array.isArray(value) && value.every(isPublicPost),
 });
-const toolLists = createReadCache<{ tools: ExternalTool[] }>(60000, 1, { maxAge: 86400000, storage: publicStorage("tools"), validate: isToolList });
+const toolLists = createReadCache<ToolDirectory>(60000, 1, { maxAge: 86400000, storage: publicStorage("tool-directory"), validate: isToolDirectory });
 export const cachedTools = () => toolLists.peek("all");
 const pageKey = (offset: number, limit: number) => `${offset}:${limit}`;
 export const cachedPostPage = (offset = 0, limit = 12) => postPages.peek(pageKey(offset, limit));
@@ -130,10 +144,14 @@ export const blogAPI = {
   tools: (refresh = false) => {
     if (refresh) toolLists.clear();
     return toolLists.get("all", async () => {
-      const data = await request<{ tools: ExternalTool[] }>("/api/tools", refresh ? { headers: { "Cache-Control": "no-cache" } } : {});
-      if (!Array.isArray(data.tools)) throw new ApiError("工具接口返回格式不正确，请检查 API 域名是否指向 EasyQ 后端。", 502);
-      return data;
+      const data = await request<unknown>("/api/tools", refresh ? { headers: { "Cache-Control": "no-cache" } } : {});
+      return parseToolDirectory(data, true);
     });
+  },
+  adminTools: async (token: string) => parseToolDirectory(await request<unknown>("/api/admin/tools", {}, token)),
+  setInternalToolHidden: async (token: string, id: InternalTool, hidden: boolean) => {
+    await request<void>(`/api/admin/tools/internal/${id}/visibility`, { method: "PUT", body: JSON.stringify({ hidden }) }, token);
+    toolLists.clear();
   },
   saveTool: async (token: string, data: ToolInput, id?: string) => {
     const tool = await request<ExternalTool>(id ? `/api/admin/tools/${encodeURIComponent(id)}` : "/api/admin/tools", { method: id ? "PUT" : "POST", body: JSON.stringify(data) }, token);

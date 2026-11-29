@@ -1,12 +1,10 @@
 import { AppText } from "@/components/app-text";
-import { InternalToolsCarousel, internalToolCount } from "@/components/internal-tools-carousel";
+import { InternalToolsCarousel } from "@/components/internal-tools-carousel";
 import { Loading, Notice, PortalScreen } from "@/components/portal-ui";
 import { ExternalToolCard } from "@/components/tool-card";
 import { useApp } from "@/context/app-context";
-import { apiConfigured, blogAPI, cachedTools } from "@/lib/blog-api";
-import type { ExternalTool } from "@/types/tool";
-import { useFocusEffect } from "expo-router";
-import { useCallback, useRef, useState } from "react";
+import { visibleInternalTools } from "@/lib/internal-tools";
+import { useToolDirectory } from "@/lib/use-tool-directory";
 import { View } from "react-native";
 
 function ToolSectionTitle({ title, count }: { title: string; count?: number }) {
@@ -30,35 +28,9 @@ function ToolSectionTitle({ title, count }: { title: string; count?: number }) {
 export default function Tools() {
   const { colors, language } = useApp();
   const zh = language === "zh";
-  const [tools, setTools] = useState<ExternalTool[]>(
-    () => cachedTools()?.tools ?? [],
-  );
-  const [busy, setBusy] = useState(() => apiConfigured && !cachedTools());
-  const [error, setError] = useState("");
-  const requestID = useRef(0);
-  const load = useCallback(async () => {
-    if (!apiConfigured) return;
-    const id = ++requestID.current;
-    setBusy(!cachedTools());
-    setError("");
-    try {
-      const page = await blogAPI.tools();
-      if (id === requestID.current) setTools(page.tools);
-    } catch (e) {
-      if (id === requestID.current)
-        setError(e instanceof Error ? e.message : "加载失败");
-    } finally {
-      if (id === requestID.current) setBusy(false);
-    }
-  }, []);
-  useFocusEffect(
-    useCallback(() => {
-      void load();
-      return () => {
-        requestID.current++;
-      };
-    }, [load]),
-  );
+  const { directory, error, retry } = useToolDirectory();
+  const builtIn = directory ? visibleInternalTools(directory.hiddenInternalTools) : [];
+  const tools = directory?.tools ?? [];
   return (
     <PortalScreen tabs>
       <AppText
@@ -68,13 +40,18 @@ export default function Tools() {
         {zh ? "工具箱" : "Toolbox"}
       </AppText>
       <View className="mb-3">
-        <ToolSectionTitle title={zh ? "站内工具" : "EasyQ tools"} count={internalToolCount} />
+        <ToolSectionTitle title={zh ? "站内工具" : "EasyQ tools"} count={directory ? builtIn.length : undefined} />
       </View>
-      <InternalToolsCarousel />
+      {builtIn.length > 0 && <InternalToolsCarousel key={builtIn.join(",")} slides={builtIn} />}
+      {directory && !builtIn.length && (
+        <AppText className="py-3 text-sm" style={{ color: colors.secondary }}>
+          {zh ? "暂无站内工具。" : "No EasyQ tools yet."}
+        </AppText>
+      )}
       <View className="mb-4 mt-9 flex-row items-center gap-4">
         <ToolSectionTitle
           title={zh ? "站外工具" : "External tools"}
-          count={tools.length > 0 || (!busy && !error) ? tools.length : undefined}
+          count={directory ? tools.length : undefined}
         />
         <View
           className="h-px flex-1"
@@ -88,22 +65,22 @@ export default function Tools() {
           </View>
         ))}
       </View>
-      {busy && <Loading />}
-      {Boolean(error) && (
+      {!directory && !error && <Loading />}
+      {error && (
         <Notice
           message={
-            tools.length
+            directory
               ? zh
                 ? "更新失败，正在显示已缓存的工具列表，请稍后重试。"
                 : "Could not refresh. Showing the saved tools; please try again later."
               : zh
-                ? "站外工具暂时无法加载，站内工具仍可使用。"
-                : "External tools are unavailable. EasyQ tools are still available."
+                ? "暂时无法加载工具列表，请稍后重试。"
+                : "Tools are temporarily unavailable. Please try again."
           }
-          retry={() => void load()}
+          retry={retry}
         />
       )}
-      {!busy && !error && tools.length === 0 && (
+      {directory && tools.length === 0 && (
         <AppText className="py-3 text-sm" style={{ color: colors.secondary }}>
           {zh ? "暂无站外工具。" : "No external tools yet."}
         </AppText>

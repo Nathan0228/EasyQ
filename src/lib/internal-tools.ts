@@ -20,3 +20,9 @@ export const internalTools = {
 } as const;
 
 export type InternalTool = keyof typeof internalTools;
+
+const toolOrder: InternalTool[] = ["traval", "vonbell", "questions"];
+
+export function visibleInternalTools(hidden: readonly string[]) {
+  return toolOrder.filter(tool => !hidden.includes(tool));
+}

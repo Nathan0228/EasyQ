@@ -1,12 +1,10 @@
-import { Link, useFocusEffect, type Href } from "expo-router";
-import { useCallback, useState } from "react";
+import { Link, type Href } from "expo-router";
 import { Platform, Pressable, View } from "react-native";
 import { AppText } from "@/components/app-text";
 import { Eyebrow } from "@/components/portal-ui";
 import { useApp } from "@/context/app-context";
-import { apiConfigured, blogAPI, cachedTools } from "@/lib/blog-api";
-import { internalTools } from "@/lib/internal-tools";
-import type { ExternalTool } from "@/types/tool";
+import { internalTools, visibleInternalTools } from "@/lib/internal-tools";
+import { useToolDirectory } from "@/lib/use-tool-directory";
 
 type ToolPreview = {
   name: string;
@@ -18,29 +16,22 @@ type ToolPreview = {
 
 export function NewestTool() {
   const { colors, language } = useApp();
-  const [tools, setTools] = useState<ExternalTool[]>(() => cachedTools()?.tools ?? []);
+  const { directory } = useToolDirectory();
+  if (!directory) return null;
 
-  useFocusEffect(useCallback(() => {
-    if (!apiConfigured) return;
-    let focused = true;
-    void blogAPI.tools().then(result => {
-      if (focused) setTools(result.tools);
-    }).catch(() => { /* The local tools and any cached tools are still available. */ });
-    return () => { focused = false; };
-  }, []));
-
-  const builtIn = Object.values(internalTools).map(tool => ({
+  const builtIn = visibleInternalTools(directory.hiddenInternalTools).map(id => internalTools[id]).map(tool => ({
     ...tool[language], href: tool.href, createdAt: tool.createdAt,
   }));
   const candidates: ToolPreview[] = [
     ...builtIn,
-    ...tools.filter(tool => /^https?:\/\//.test(tool.url)).map(tool => ({
+    ...directory.tools.map(tool => ({
       name: tool.name, description: tool.description, href: tool.url as Href, createdAt: tool.createdAt, external: true,
     })),
   ];
-  const newest = candidates.reduce((latest, tool) =>
-    Date.parse(tool.createdAt) >= Date.parse(latest.createdAt) ? tool : latest,
-  );
+  const newest = candidates.reduce<ToolPreview | undefined>((latest, tool) =>
+    !latest || Date.parse(tool.createdAt) >= Date.parse(latest.createdAt) ? tool : latest,
+  undefined);
+  if (!newest) return null;
   const external = newest.external && Platform.OS === "web";
   const hrefAttrs = external ? { target: "_blank", rel: "noopener noreferrer" } as const : undefined;
 
