@@ -16,6 +16,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AppIcon, type IconName } from "@/components/app-icon";
 import { AppText } from "@/components/app-text";
+import { ChristmasGarland, ChristmasLandscape, ChristmasPortrait } from "@/components/christmas/scene";
+import { ChristmasSnowfall } from "@/components/christmas/snowfall";
 import { TextLink } from "@/components/text-link";
 import { useApp } from "@/context/app-context";
 import { copy } from "@/i18n/copy";
@@ -42,7 +44,8 @@ export function Screen({
   maxWidth?: number;
   backToTop?: boolean;
 } & ScreenScrollProps) {
-  const { colors, language, theme } = useApp();
+  const { colors, language, theme, christmas, snowfall } = useApp();
+  const pathname = usePathname();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const internalScrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
@@ -86,8 +89,10 @@ export function Screen({
               : insets.bottom + 36) + (backToTop ? 44 : 0),
       }}
     >
+      {snowfall && <ChristmasSnowfall night={theme === "dark"} />}
       <View className="page-enter w-full px-5 sm:px-7" style={{ maxWidth }}>
         {children}
+        {christmas && pathname !== "/" && <ChristmasLandscape tree />}
       </View>
     </ScrollView>
   );
@@ -155,7 +160,7 @@ export function BrandHeaderContent({
   showSubtitle = true,
   compact = false,
 }: BrandHeaderProps & { compact?: boolean }) {
-  const { colors, language, theme, setLanguage, setTheme } = useApp();
+  const { colors, language, theme, christmas, setLanguage, setTheme } = useApp();
   const t = copy[language];
   const pathname = usePathname();
   const { width } = useWindowDimensions();
@@ -225,7 +230,7 @@ export function BrandHeaderContent({
     <View className={compact ? "relative" : "relative mb-8"}>
       <View className="flex-row items-center justify-between gap-3">
         <View className="min-w-0 flex-1 flex-row items-center gap-2.5">
-          <Image
+          {christmas ? <ChristmasPortrait size={44} color={theme === "dark" ? colors.text : undefined} /> : <Image
             source={require("../../public/melogo.png")}
             resizeMode="contain"
             style={{
@@ -234,7 +239,7 @@ export function BrandHeaderContent({
               borderRadius: 16,
               tintColor: theme === "dark" ? colors.text : undefined,
             }}
-          />
+          />}
           <View className="min-w-0 flex-1">
             {showPreferences ? (
               <Link href="/" accessibilityLabel="EasyQ 首页">
@@ -348,6 +353,7 @@ export function BrandHeaderContent({
         )}
       </View>
       {!web && menuPanel}
+      {christmas && !web && <View style={{ marginTop: 8, marginBottom: -10 }}><ChristmasGarland /></View>}
     </View>
   );
 }

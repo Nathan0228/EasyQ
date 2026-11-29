@@ -1,5 +1,6 @@
 import { AppText } from "@/components/app-text";
 import { BlogTagCloud } from "@/components/blog-tag-cloud";
+import { ChristmasHero, ChristmasLandscape } from "@/components/christmas/scene";
 import { NewestTool } from "@/components/newest-tool";
 import {
   Eyebrow,
@@ -17,8 +18,9 @@ import { useCallback, useRef, useState } from "react";
 import { Image, View } from "react-native";
 
 export default function Home() {
-  const { colors, language, theme } = useApp();
+  const { colors, language, theme, christmas } = useApp();
   const zh = language === "zh";
+  const title = zh ? "“点子王”的想法和实现" : "Idea is Idea”";
   const [posts, setPosts] = useState<BlogPost[]>(
     () => cachedPostPage()?.posts.slice(0, 3) ?? [],
   );
@@ -50,9 +52,9 @@ export default function Home() {
   );
   return (
     <PortalScreen tabs>
-      <View className="pb-10 pt-6 sm:pt-12">
+      <View className={christmas ? "pb-9 pt-2 sm:pt-5" : "pb-10 pt-6 sm:pt-12"}>
         <Eyebrow>NATHAN の EASYQ</Eyebrow>
-        <View className="flex-row items-center gap-5 py-2 sm:gap-9">
+        {christmas ? <ChristmasHero title={title} /> : <View className="flex-row items-center gap-5 py-2 sm:gap-9">
           <Image
             source={require("../../../public/melogo.png")}
             resizeMode="contain"
@@ -75,10 +77,10 @@ export default function Home() {
               accessibilityRole="header"
               className="text-xl font-semibold leading-7 sm:text-[30px] sm:leading-10"
             >
-              {zh ? "“点子王”的想法和实现" : "Idea is Idea”"}
+              {title}
             </AppText>
           </View>
-        </View>
+        </View>}
         <View className="mt-6 flex-row flex-wrap gap-6">
           <TextLink
             href="/blog"
@@ -91,6 +93,7 @@ export default function Home() {
         </View>
       </View>
       <BlogTagCloud />
+      {christmas && <ChristmasLandscape tree={false} />}
       <NewestTool />
       <Eyebrow>RECENT STORIES</Eyebrow>
       <View className="flex-row items-center justify-between gap-4">

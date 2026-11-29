@@ -35,12 +35,13 @@ function joinDateTime(date: string, time: string) {
   return date && time ? `${date} ${time}` : date;
 }
 
-export function RecordDateTimeFields({ start, end, startLabel, endLabel, disabled, onChange }: {
+export function RecordDateTimeFields({ start, end, startLabel, endLabel, disabled, requireTime = false, onChange }: {
   start: string;
   end: string;
   startLabel: string;
   endLabel: string;
   disabled: boolean;
+  requireTime?: boolean;
   onChange: (field: Field, value: string) => void;
 }) {
   const { colors, language, theme } = useApp();
@@ -58,7 +59,7 @@ export function RecordDateTimeFields({ start, end, startLabel, endLabel, disable
     <View className="gap-4">
       {fields.map(({ field, value, label }) => {
         const [date, time = ""] = value.split(" ");
-        const optional = field === "end";
+        const optional = field === "end" && !requireTime;
         const picker = selection?.field === field ? selection : null;
         const dateLabel = zh ? `${label} · 日期` : `${label} date`;
         const timeLabel = zh ? `${label} · 时分` : `${label} time`;
@@ -98,9 +99,9 @@ export function RecordDateTimeFields({ start, end, startLabel, endLabel, disable
               <View className="min-w-0 grow gap-1" style={{ flexBasis: 115 }}>
                 <View className="min-h-8 flex-row items-center justify-between gap-1">
                   <AppText className="shrink text-xs" style={{ color: colors.secondary }}>
-                    {zh ? "时分 · 选填" : "Time · Optional"}
+                    {requireTime ? (zh ? "时分" : "Time") : (zh ? "时分 · 选填" : "Time · Optional")}
                   </AppText>
-                  {Boolean(time) && <ClearSelection label={zh ? `清空${timeLabel}` : `Clear ${timeLabel.toLowerCase()}`}
+                  {!requireTime && Boolean(time) && <ClearSelection label={zh ? `清空${timeLabel}` : `Clear ${timeLabel.toLowerCase()}`}
                     disabled={disabled} onPress={() => { cancel(); changeTime(""); }} />}
                 </View>
                 <PickerControl mode="time" label={timeLabel} value={time} disabled={disabled || !date}

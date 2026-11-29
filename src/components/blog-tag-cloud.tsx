@@ -3,6 +3,7 @@ import { useMemo } from "react";
 import { Pressable, View, useWindowDimensions } from "react-native";
 import { AppText } from "@/components/app-text";
 import { Loading, Notice } from "@/components/portal-ui";
+import { ChristmasSnowCap } from "@/components/christmas/scene";
 import { useApp } from "@/context/app-context";
 import { usePostArchive } from "@/lib/use-post-archive";
 import type { BlogPost } from "@/types/blog";
@@ -21,7 +22,7 @@ function tagsFromPosts(posts: BlogPost[] = []): Tag[] {
 }
 
 function TagLink({ tag, largest }: { tag: Tag; largest: number }) {
-  const { theme, language } = useApp();
+  const { theme, language, christmas } = useApp();
   const dark = theme === "dark";
   const weight = Math.sqrt((tag.count - 1) / Math.max(1, largest - 1));
   const color = `hsl(${tag.hue}, 52%, ${dark ? 78 : 29}%)`;
@@ -33,6 +34,7 @@ function TagLink({ tag, largest }: { tag: Tag; largest: number }) {
         accessibilityLabel={label}
         className="blog-tag ui-pressable min-h-11 min-w-11 max-w-full flex-row items-center justify-center gap-1 rounded-lg px-2"
       >
+        {christmas && weight >= 0.7 && <ChristmasSnowCap />}
         <AppText numberOfLines={1} className="shrink font-semibold" style={{ color, fontSize: 12 + 7 * weight }}>
           {tag.name}
         </AppText>

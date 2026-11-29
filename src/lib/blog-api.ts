@@ -2,6 +2,7 @@ import type { ArticleReading, BlogPost, PostInput, PostPage } from "@/types/blog
 import type { InternalTool } from "@/lib/internal-tools";
 import type { ExternalTool, ToolDirectory, ToolInput } from "@/types/tool";
 import { createReadCache, type CacheStorage } from "@/lib/read-cache";
+import { isThemeSchedule, type ThemeSchedule } from "@/themes/schedule";
 import { Platform } from "react-native";
 
 // Deployed web builds use the Cloudflare proxy, including when an older API URL
@@ -101,6 +102,21 @@ async function fetchPostPage(offset: number, limit: number) {
   if (!isPostPage(page)) throw new ApiError("文章列表返回格式不正确。", 502);
   return page;
 }
+
+async function requestTheme(path: string, options?: RequestInit, token?: string) {
+  const data = await request<unknown>(path, options, token);
+  if (!isThemeSchedule(data)) throw new ApiError("主题接口返回格式不正确。", 502);
+  return data;
+}
+
+export const themeAPI = {
+  cacheKey: `easyq.public.theme.v1:${sameOrigin ? "same-origin" : baseURL}`,
+  get: () => requestTheme("/api/theme"),
+  save: (token: string, schedule: ThemeSchedule) => requestTheme("/api/admin/theme", {
+    method: "PUT",
+    body: JSON.stringify(schedule),
+  }, token),
+};
 
 export const blogAPI = {
   list: (offset = 0, limit = 12) => postPages.get(pageKey(offset, limit), async () => {

@@ -74,7 +74,10 @@ export default function Studio() {
   if (!token) return <AdminLogin />;
   return <PortalScreen>
     <Eyebrow>WRITING STUDIO</Eyebrow>
-    <TextLink href="/admin/tools" label="管理工具入口 →" />
+    <View className="mb-2 flex-row flex-wrap gap-x-5">
+      <TextLink href="/admin/tools" label="管理工具入口 →" />
+      <TextLink href="/admin/theme" label="主题管理 →" />
+    </View>
     <AppText accessibilityRole="header" className="mb-4 text-[34px] font-semibold">把想法写下来。</AppText>
     <AppText className="mb-8 text-sm leading-6">草稿会自动保存并同步到已登录的设备。发布后的文章会出现在公开博客中。</AppText>
     <View className="mb-5 gap-3 sm:flex-row"><View className="flex-1"><AppButton iconName="edit" label="写一篇新文章" onPress={() => router.push("/admin/editor")} /></View><AppButton iconName="logout" label="退出登录" variant="secondary" onPress={() => void logout()} /></View>

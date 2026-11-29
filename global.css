@@ -87,6 +87,11 @@ svg[aria-hidden="true"] {
   user-select: none;
 }
 
+.christmas-tree:focus-visible {
+  outline: 2px solid #AE792F;
+  outline-offset: 2px;
+}
+
 .ui-pressable:not(:disabled) {
   transition-property: opacity;
   transition-duration: 150ms;

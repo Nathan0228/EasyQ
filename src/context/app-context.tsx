@@ -1,9 +1,13 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { usePathname } from "expo-router";
 
+import { useThemeSchedule } from "@/context/theme-schedule";
 import { isQuestion } from "@/lib/backup";
 import { getStored, setStored, STORAGE_KEYS } from "@/lib/storage";
 import type { Language } from "@/i18n/copy";
 import type { Question, QuestionMode } from "@/types/question";
+import { christmasPalette } from "@/themes/christmas";
+import { isSeasonalPage } from "@/themes/schedule";
 
 type Theme = "light" | "dark";
 
@@ -45,7 +49,9 @@ type AppContextValue = {
   questions: Question[];
   language: Language;
   theme: Theme;
-  colors: (typeof palette)[Theme];
+  colors: Record<keyof (typeof palette)["light"], string>;
+  christmas: boolean;
+  snowfall: boolean;
   passwordConfigured: boolean;
   setLanguage: (value: Language) => Promise<void>;
   setTheme: (value: Theme) => Promise<void>;
@@ -65,6 +71,9 @@ function makeId() {
 }
 
 export function AppProvider({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
+  const { schedule, status } = useThemeSchedule();
+  const christmas = status === "active" && isSeasonalPage(pathname);
   const [ready, setReady] = useState(false);
   const [questions, setQuestions] = useState<Question[]>([]);
   const [language, updateLanguage] = useState<Language>("zh");
@@ -110,7 +119,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
     questions,
     language,
     theme,
-    colors: palette[theme],
+    colors: (christmas ? christmasPalette : palette)[theme],
+    christmas,
+    snowfall: christmas && Boolean(schedule?.snowfall),
     passwordConfigured: Boolean(environmentPassword || localPassword),
     async setLanguage(next) {
       await setStored(STORAGE_KEYS.language, next);

@@ -6,6 +6,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { AppProvider, useApp } from "@/context/app-context";
 import { BlogSessionProvider } from "@/context/blog-session";
+import { ThemeScheduleProvider } from "@/context/theme-schedule";
 import { SiteFrame } from "@/components/site-frame";
 
 function Navigation() {
@@ -38,9 +39,11 @@ function Navigation() {
 export default function RootLayout() {
   return (
     <SafeAreaProvider>
-      <AppProvider>
-        <BlogSessionProvider><Navigation /></BlogSessionProvider>
-      </AppProvider>
+      <ThemeScheduleProvider>
+        <AppProvider>
+          <BlogSessionProvider><Navigation /></BlogSessionProvider>
+        </AppProvider>
+      </ThemeScheduleProvider>
     </SafeAreaProvider>
   );
 }
