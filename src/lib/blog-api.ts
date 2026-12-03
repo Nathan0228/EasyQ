@@ -109,10 +109,12 @@ async function requestTheme(path: string, options?: RequestInit, token?: string)
   return data;
 }
 
+const themePaletteQuery = "paletteVersion=3";
+
 export const themeAPI = {
   cacheKey: `easyq.public.theme.v1:${sameOrigin ? "same-origin" : baseURL}`,
-  get: () => requestTheme("/api/theme"),
-  save: (token: string, schedule: ThemeSchedule) => requestTheme("/api/admin/theme", {
+  get: () => requestTheme(`/api/theme?${themePaletteQuery}`),
+  save: (token: string, schedule: ThemeSchedule) => requestTheme(`/api/admin/theme?${themePaletteQuery}`, {
     method: "PUT",
     body: JSON.stringify(schedule),
   }, token),

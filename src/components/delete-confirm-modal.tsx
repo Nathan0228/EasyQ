@@ -14,7 +14,7 @@ type Props = {
 };
 
 export function DeleteConfirmModal({ question, busy, onCancel, onConfirm }: Props) {
-  const { colors, language } = useApp();
+  const { colors, language, monochrome } = useApp();
   const t = copy[language];
 
   return (
@@ -24,7 +24,7 @@ export function DeleteConfirmModal({ question, busy, onCancel, onConfirm }: Prop
       animationType="fade"
       onRequestClose={onCancel}
     >
-      <View className="flex-1 items-center justify-center px-5 py-8" style={{ backgroundColor: "rgba(16, 24, 18, 0.58)" }}>
+      <View className="flex-1 items-center justify-center px-5 py-8" style={{ backgroundColor: monochrome ? "rgba(0, 0, 0, 0.58)" : "rgba(16, 24, 18, 0.58)" }}>
         <Pressable
           accessible={false}
           disabled={busy}

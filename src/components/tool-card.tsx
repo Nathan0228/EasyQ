@@ -29,11 +29,11 @@ const internalColors = {
 } as const;
 
 export function InternalToolCard({ tool, active }: { tool: InternalTool; active: boolean }) {
-  const { colors, language, theme } = useApp();
+  const { colors, language, theme, monochrome } = useApp();
   const gradientId = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const travel = tool === "traval";
   const { name, description } = internalTools[tool][language];
-  const [top, bottom] = internalColors[tool][theme];
+  const [top, bottom] = monochrome ? [colors.surface, colors.surfaceSoft] : internalColors[tool][theme];
 
   return (
     <Link href={internalTools[tool].href} asChild>

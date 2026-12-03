@@ -397,23 +397,26 @@ export function AppButton({
   iconName?: IconName;
   compact?: boolean;
 }) {
-  const { colors, theme } = useApp();
+  const { colors, alternatePalette, monochrome, theme } = useApp();
+  const solid = monochrome && variant === "primary";
   const foregroundColor =
     variant === "danger"
       ? theme === "dark"
         ? colors.danger
         : colors.dangerButton
       : variant === "primary"
-        ? colors.accent
+        ? solid ? colors.accentText : colors.accent
         : colors.text;
   const backgroundColor =
-    variant === "danger"
-      ? theme === "dark"
-        ? "rgba(158,64,57,0.2)"
-        : "rgba(167,62,56,0.08)"
-      : theme === "dark"
-        ? "rgba(65,79,68,0.65)"
-        : "rgba(255,254,250,0.7)";
+    solid
+      ? colors.accent
+      : variant === "danger"
+        ? monochrome
+          ? colors.surfaceSoft
+          : theme === "dark" ? "rgba(158,64,57,0.2)" : "rgba(167,62,56,0.08)"
+        : alternatePalette
+          ? variant === "primary" ? colors.surfaceSoft : colors.surface
+          : theme === "dark" ? "rgba(65,79,68,0.65)" : "rgba(255,254,250,0.7)";
   const resolvedIcon = iconName ?? (variant === "danger" ? "trash" : undefined);
   return (
     <Pressable
@@ -421,15 +424,15 @@ export function AppButton({
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}
-      className={`glass-button glass-button--${theme} glass-button--${variant} ui-pressable flex-row items-center justify-center gap-2 px-4 py-2.5`}
+      className={`glass-button glass-button--${theme} glass-button--${variant}${monochrome ? " glass-button--monochrome" : ""} ui-pressable flex-row items-center justify-center gap-2 px-4 py-2.5`}
       style={{
         minHeight: compact ? 44 : 48,
         borderRadius: 12,
         borderWidth: 1,
         opacity: disabled ? 0.42 : 1,
-        ...(Platform.OS === "web"
+        ...(Platform.OS === "web" && !monochrome
           ? {}
-          : { backgroundColor, borderColor: colors.border }),
+          : { backgroundColor, borderColor: solid ? colors.accent : colors.border }),
       }}
     >
       {icon ??

@@ -7,50 +7,20 @@ import { getStored, setStored, STORAGE_KEYS } from "@/lib/storage";
 import type { Language } from "@/i18n/copy";
 import type { Question, QuestionMode } from "@/types/question";
 import { christmasPalette } from "@/themes/christmas";
+import { defaultPalettes, type ThemeColors } from "@/themes/default";
 import { isSeasonalPage } from "@/themes/schedule";
 
 type Theme = "light" | "dark";
-
-export const palette = {
-  light: {
-    background: "#F6F4EF",
-    surface: "#FFFEFA",
-    surfaceSoft: "#E8EEE8",
-    text: "#243028",
-    secondary: "#647168",
-    border: "#DEE5DE",
-    accent: "#315F4E",
-    accentText: "#FFFFFF",
-    warm: "#C3A17B",
-    warmText: "#243028",
-    danger: "#B64D46",
-    dangerButton: "#A73E38",
-    success: "#315F4E",
-  },
-  dark: {
-    background: "#171D19",
-    surface: "#222A24",
-    surfaceSoft: "#303E34",
-    text: "#F3F1E8",
-    secondary: "#B1B9B0",
-    border: "#425147",
-    accent: "#A7C5B0",
-    accentText: "#16201A",
-    warm: "#C3A17B",
-    warmText: "#243028",
-    danger: "#F0A098",
-    dangerButton: "#9E4039",
-    success: "#A7C5B0",
-  },
-} as const;
 
 type AppContextValue = {
   ready: boolean;
   questions: Question[];
   language: Language;
   theme: Theme;
-  colors: Record<keyof (typeof palette)["light"], string>;
+  colors: ThemeColors;
   christmas: boolean;
+  alternatePalette: boolean;
+  monochrome: boolean;
   snowfall: boolean;
   passwordConfigured: boolean;
   setLanguage: (value: Language) => Promise<void>;
@@ -74,6 +44,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const { schedule, status } = useThemeSchedule();
   const christmas = status === "active" && isSeasonalPage(pathname);
+  const defaultPalette = schedule?.defaultPalette ?? "forest";
+  const palette = defaultPalettes[defaultPalette];
   const [ready, setReady] = useState(false);
   const [questions, setQuestions] = useState<Question[]>([]);
   const [language, updateLanguage] = useState<Language>("zh");
@@ -121,6 +93,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     theme,
     colors: (christmas ? christmasPalette : palette)[theme],
     christmas,
+    alternatePalette: !christmas && defaultPalette !== "forest",
+    monochrome: !christmas && "monochrome" in palette,
     snowfall: christmas && Boolean(schedule?.snowfall),
     passwordConfigured: Boolean(environmentPassword || localPassword),
     async setLanguage(next) {

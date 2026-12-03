@@ -1,11 +1,15 @@
-export type ThemeSchedule =
+import { isDefaultPalette, type DefaultPalette } from "./default";
+
+export type ThemeSchedule = (
   | { preset: "default"; startsAt: null; endsAt: null; snowfall: false; version: number }
-  | { preset: "christmas"; startsAt: string; endsAt: string; snowfall: boolean; version: number };
+  | { preset: "christmas"; startsAt: string; endsAt: string; snowfall: boolean; version: number }
+) & { defaultPalette?: DefaultPalette };
 
 export function isThemeSchedule(value: unknown): value is ThemeSchedule {
   if (!value || typeof value !== "object") return false;
-  const { preset, startsAt, endsAt, snowfall, version } = value as Record<string, unknown>;
+  const { preset, startsAt, endsAt, snowfall, version, defaultPalette } = value as Record<string, unknown>;
   if (typeof version !== "number" || !Number.isSafeInteger(version) || version < 1) return false;
+  if (defaultPalette !== undefined && !isDefaultPalette(defaultPalette)) return false;
   if (preset === "default") return startsAt === null && endsAt === null && snowfall === false;
   return preset === "christmas" && typeof snowfall === "boolean" &&
     typeof startsAt === "string" && typeof endsAt === "string" && Date.parse(startsAt) < Date.parse(endsAt);

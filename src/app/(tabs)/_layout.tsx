@@ -8,7 +8,7 @@ import { portalTabs, PortalTabLinks } from "@/components/portal-tab-links";
 import { useApp } from "@/context/app-context";
 
 export default function MainTabsLayout() {
-  const { christmas, colors, language, theme } = useApp();
+  const { christmas, colors, language, alternatePalette, theme } = useApp();
 
   if (Platform.OS !== "ios") {
     return <View style={{ flex: 1 }}>
@@ -21,7 +21,7 @@ export default function MainTabsLayout() {
     <NativeTabs
       tintColor={colors.accent}
       iconColor={{ default: colors.secondary, selected: christmas ? colors.warm : colors.accent }}
-      backgroundColor={christmas ? colors.surface : undefined}
+      backgroundColor={christmas || alternatePalette ? colors.surface : undefined}
       labelStyle={{
         default: { color: colors.secondary },
         selected: { color: colors.accent },

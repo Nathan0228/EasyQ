@@ -65,7 +65,7 @@ function EditorContent({ routeID, onCreated }: { routeID?: string; onCreated: (i
         <View><SectionLabel>分类</SectionLabel><AppInput accessibilityLabel="文章分类" value={form.category} onChangeText={v => update("category", v)} maxLength={60} placeholder="技术 / 随笔 / 生活" /></View>
         <View><SectionLabel>摘要</SectionLabel><AppInput accessibilityLabel="文章摘要" value={form.excerpt} onChangeText={v => update("excerpt", v)} multiline maxLength={600} placeholder="用一两句话介绍这篇文章。" /></View>
         <View><SectionLabel>正文 · Markdown</SectionLabel><AppInput accessibilityLabel="文章正文" value={form.content} onChangeText={v => update("content", v)} multiline style={{ minHeight: 420, lineHeight: 27 }} placeholder={"## 从这里开始\n\n写下你的第一段文字。"} /></View>
-        <AppText className="text-xs leading-6" style={{ color: colors.secondary }}>{"支持标题、粗体、代码、列表、待办列表、引用、链接、图片、视频和公式。代码块开头可写 ```ts 或 ```python 来显示语言，读者可复制代码。待办项用 - [ ] 或 - [x]；视频可单独放一行 [标题](视频链接)、直接粘贴视频网址，或粘贴 iframe 嵌入代码。其他视频平台可用 [视频: 标题](链接) 显示外部链接。行内公式用 $...$ 或 \\(...\\)，独立公式用 $$...$$ 或 \\[...\\]。除视频 iframe 的地址外，不会执行 HTML 或脚本。"}</AppText>
+        <AppText className="text-xs leading-6" style={{ color: colors.secondary }}>{"支持标题、粗体、代码、列表、待办列表、引用、链接、图片、视频和公式。代码块开头可写 ```ts 或 ```python 来显示语言，读者可复制代码。待办项用 - [ ] 或 - [x]；视频可单独放一行 [标题](视频链接)、直接粘贴视频网址，或粘贴 iframe 嵌入代码。Spotify 专辑可直接粘贴分享链接或 iframe 嵌入代码。其他视频平台可用 [视频: 标题](链接) 显示外部链接。行内公式用 $...$ 或 \\(...\\)，独立公式用 $$...$$ 或 \\[...\\]。iframe 仅识别受支持的播放器地址。"}</AppText>
       </View>}
       <View className="mt-8 gap-3 sm:flex-row">
         <View className="flex-1"><AppButton iconName="save" label={form.status === "published" ? "保存更新" : "保存草稿"} disabled={saving || Boolean(conflict)} variant="secondary" onPress={() => void save(form.status)} /></View>

@@ -4,10 +4,10 @@ import { AppText } from "@/components/app-text";
 import { CodeBlock } from "@/components/code-block";
 import { ImagePreview, type PreviewImage } from "@/components/image-preview";
 import { MathFormula } from "@/components/math-formula";
-import { VideoEmbed } from "@/components/video-embed";
+import { MediaEmbed } from "@/components/media-embed";
 import { useApp } from "@/context/app-context";
 import { codeFence, inlineParts, readDisplayMath } from "@/lib/markdown-math";
-import { readVideoLine } from "@/lib/markdown-video";
+import { readMediaBlock } from "@/lib/markdown-media";
 
 // Markdown stays text and React elements; only the math renderer produces typeset markup.
 function Inline({ text }: { text: string }) {
@@ -46,9 +46,10 @@ export function Markdown({ content }: { content: string }) {
       i = formula.end;
       continue;
     }
-    const video = readVideoLine(line);
-    if (video) {
-      blocks.push(<VideoEmbed key={i} video={video} />);
+    const media = readMediaBlock(lines, i);
+    if (media) {
+      blocks.push(<MediaEmbed key={i} media={media} />);
+      i = media.end;
       continue;
     }
     const image = line.match(/^!\[([^\]]*)\]\((https?:\/\/[^\s)]+)\)$/);

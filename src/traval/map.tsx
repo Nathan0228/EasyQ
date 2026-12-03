@@ -222,11 +222,11 @@ const MapDrawing = memo(function MapDrawing({
   highlightedShapes?: Shapes;
   layerControl?: LayerControl;
 }) {
-  const { colors, theme, language } = useApp();
-  const water = theme === "dark" ? "#1B2B29" : "#EDF3ED";
+  const { colors, theme, language, monochrome } = useApp();
+  const water = monochrome ? colors.surfaceSoft : theme === "dark" ? "#1B2B29" : "#EDF3ED";
   const land = theme === "dark" ? "#555555" : "#C2C2C2";
-  const border = theme === "dark" ? "#263A33" : "#F5F8F0";
-  const selection = theme === "dark" ? "#F5DFB6" : "#243C33";
+  const border = monochrome ? colors.background : theme === "dark" ? "#263A33" : "#F5F8F0";
+  const selection = monochrome ? colors.accent : theme === "dark" ? "#F5DFB6" : "#243C33";
   const shapes = geometry.shapes.map((shape) => {
     const info = highlightedShapes === undefined ? activity.get(shape.id) : undefined;
     const fills = categoryColors(info);

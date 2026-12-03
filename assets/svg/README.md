@@ -5,6 +5,8 @@
 
 SVG Repo 下载端点本次返回 HTTP 429 / Vercel 验证页，因此资源从公开的 [nyuuzyou/svgrepo 镜像数据集](https://huggingface.co/datasets/nyuuzyou/svgrepo)提取。原站详情页、原下载地址、镜像地址、许可证元数据及修改前后 SHA-256 均记录在 [sources.json](sources.json)，没有将验证页面作为 SVG 保存。镜像中的许可信息与原作者许可一并保留。
 
+图片预览新增的 `zoom-in.svg` 和 `zoom-out.svg` 对应 SVG Repo 的 Feather 图标。其下载和静态文件端点返回 HTTP 402 `DEPLOYMENT_DISABLED`，因此从 Feather 作者官方仓库的 `v4.29.2` 获取，沿用 MIT 许可，具体来源和校验值记录在 `sources.json`。
+
 所有文件保留原始 `viewBox="0 0 24 24"` 和图形数据。仅将默认宽高设为 24、黑色描边或填充（含 QQ 的近黑色 `#040000`）改成 `currentColor`、移除 Feather CSS 类并添加结尾换行。图标随应用打包，运行时不向 SVG Repo 或镜像请求资源。
 
 ## 使用

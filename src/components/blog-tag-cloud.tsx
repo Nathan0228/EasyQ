@@ -22,10 +22,10 @@ function tagsFromPosts(posts: BlogPost[] = []): Tag[] {
 }
 
 function TagLink({ tag, largest }: { tag: Tag; largest: number }) {
-  const { theme, language, christmas } = useApp();
+  const { theme, language, christmas, monochrome, colors } = useApp();
   const dark = theme === "dark";
   const weight = Math.sqrt((tag.count - 1) / Math.max(1, largest - 1));
-  const color = `hsl(${tag.hue}, 52%, ${dark ? 78 : 29}%)`;
+  const color = monochrome ? colors.accent : `hsl(${tag.hue}, 52%, ${dark ? 78 : 29}%)`;
   const label = language === "zh" ? `${tag.name}，${tag.count} 篇` : `${tag.name}, ${tag.count} ${tag.count === 1 ? "story" : "stories"}`;
   return (
     <Link href={{ pathname: "/tags", params: { tag: tag.name } }} asChild>
@@ -38,7 +38,7 @@ function TagLink({ tag, largest }: { tag: Tag; largest: number }) {
         <AppText numberOfLines={1} className="shrink font-semibold" style={{ color, fontSize: 12 + 7 * weight }}>
           {tag.name}
         </AppText>
-        <AppText className="text-[10px]" style={{ color }}>{tag.count}</AppText>
+        <AppText className="text-[10px]" style={{ color: monochrome ? colors.secondary : color }}>{tag.count}</AppText>
       </Pressable>
     </Link>
   );

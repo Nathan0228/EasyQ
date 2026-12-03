@@ -1,5 +1,5 @@
 import { usePathname } from "expo-router";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { BrandHeaderContent } from "@/components/ui";
 import { ChristmasGarland } from "@/components/christmas/scene";
 import { useApp } from "@/context/app-context";
@@ -8,13 +8,23 @@ import { usePageMetadata } from "@/lib/use-page-metadata";
 export function SiteFrame({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   usePageMetadata(pathname);
-  const { colors, christmas, questions, ready } = useApp();
+  const { colors, christmas, alternatePalette, monochrome, questions, ready } = useApp();
   const isQuestion = pathname.startsWith("/question/");
   const question = questions.find(item => pathname === `/question/${item.id}`);
   // Preserve the distraction-free handoff screen while an answer is pending.
   const handoff = isQuestion && (!ready || Boolean(question && !question.answer));
 
-  return <div className="site-frame" style={{ backgroundColor: colors.background }}>
+  const style = {
+    backgroundColor: colors.background,
+    ...(alternatePalette && {
+      "--palette-accent": colors.accent,
+      "--palette-border": colors.border,
+      "--palette-surface": colors.surface,
+      "--palette-surface-soft": colors.surfaceSoft,
+    }),
+  } as CSSProperties;
+
+  return <div className={`site-frame${alternatePalette ? " site-frame--alternate-palette" : ""}${monochrome ? " site-frame--monochrome" : ""}`} style={style}>
     <header className="site-header" style={{
       backgroundColor: christmas ? colors.surface : colors.background,
       borderColor: christmas ? "transparent" : colors.border,

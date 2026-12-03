@@ -20,6 +20,8 @@ import PlusIcon from "@/assets/svg/easyq/plus.svg";
 import RefreshIcon from "@/assets/svg/easyq/refresh.svg";
 import SaveIcon from "@/assets/svg/easyq/save.svg";
 import ShareIcon from "@/assets/svg/easyq/share.svg";
+import ZoomInIcon from "@/assets/svg/easyq/zoom-in.svg";
+import ZoomOutIcon from "@/assets/svg/easyq/zoom-out.svg";
 import { decorativeSvgProps } from "@/lib/decorative-svg";
 
 const icons = {
@@ -45,6 +47,8 @@ const icons = {
   tools: ToolsIcon,
   trash: TrashIcon,
   upload: UploadIcon,
+  "zoom-in": ZoomInIcon,
+  "zoom-out": ZoomOutIcon,
 };
 
 export type IconName = keyof typeof icons;

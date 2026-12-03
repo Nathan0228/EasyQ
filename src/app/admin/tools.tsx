@@ -27,15 +27,18 @@ function VisibilitySwitch({ name, hidden, disabled, onChange }: {
   disabled: boolean;
   onChange: (hidden: boolean) => void;
 }) {
-  const { colors } = useApp();
+  const { colors, monochrome } = useApp();
   return <View className="min-h-12 flex-row items-center gap-3">
     <AppText className="text-sm" style={{ color: colors.secondary }}>{hidden ? "已隐藏" : "公开显示"}</AppText>
-    <Switch accessibilityLabel={`公开显示 ${name}`} value={!hidden} disabled={disabled} onValueChange={value => onChange(!value)} />
+    <Switch accessibilityLabel={`公开显示 ${name}`} value={!hidden} disabled={disabled} onValueChange={value => onChange(!value)}
+      trackColor={monochrome ? { false: colors.secondary, true: colors.accent } : undefined}
+      thumbColor={monochrome ? colors.surface : undefined}
+      ios_backgroundColor={monochrome ? colors.secondary : undefined} />
   </View>;
 }
 
 export default function ToolManager() {
-  const { colors } = useApp();
+  const { colors, monochrome } = useApp();
   const { token, setToken } = useBlogSession();
   const [tools, setTools] = useState<ExternalTool[]>([]);
   const [hiddenInternal, setHiddenInternal] = useState<string[]>([]);
@@ -169,7 +172,7 @@ export default function ToolManager() {
     </View>)}
     <TextLink href="/tools" label="查看公开工具页 →" />
     <Modal transparent visible={deleting !== null || leave !== null} animationType="fade" onRequestClose={() => { if (!busy) { setDeleting(null); setLeave(null); } }}>
-      <View className="flex-1 items-center justify-center p-6" style={{ backgroundColor: "rgba(16,24,18,0.58)" }}><View className="w-full max-w-[430px] gap-4 rounded-3xl p-6" style={{ backgroundColor: colors.surface }}>
+      <View className="flex-1 items-center justify-center p-6" style={{ backgroundColor: monochrome ? "rgba(0,0,0,0.58)" : "rgba(16,24,18,0.58)" }}><View className="w-full max-w-[430px] gap-4 rounded-3xl p-6" style={{ backgroundColor: colors.surface }}>
         <AppText accessibilityRole="header" className="text-xl font-semibold">{deleting ? "删除这个入口？" : "放弃未保存的修改？"}</AppText>
         <AppText className="text-sm leading-6">{deleting ? `“${deleting.name}”将从工具页移除，原网站不受影响。` : "离开后本次编辑内容将不会保存。"}</AppText>
         <AppButton iconName="close" label="取消" variant="secondary" disabled={busy} onPress={() => { setDeleting(null); setLeave(null); }} />

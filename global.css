@@ -114,10 +114,15 @@ svg[aria-hidden="true"] {
   outline-offset: 4px;
 }
 .article-image--dark:focus-visible { outline-color: #a7c5b0; }
-.image-preview-close:focus-visible {
+.image-preview-control:focus-visible {
   outline: 2px solid #dbe2dc;
   outline-offset: 3px;
 }
+
+.image-preview-stage { user-select: none; }
+.image-preview-stage img { -webkit-user-drag: none; }
+.image-preview-stage--zoomed { touch-action: none; cursor: grab; }
+.image-preview-stage--zoomed:active { cursor: grabbing; }
 
 .article-share-button:focus-visible {
   outline: 2px solid #315f4e;
@@ -317,4 +322,34 @@ svg[aria-hidden="true"] {
   .web-bottom-tabs--dark {
     background: #222a24;
   }
+}
+
+.site-frame--alternate-palette :is(.glass-button:not(.glass-button--danger), .web-bottom-tabs) {
+  background-color: var(--palette-surface);
+  border-color: var(--palette-border);
+}
+
+.site-frame--alternate-palette .glass-button.glass-button--primary {
+  background-color: var(--palette-surface-soft);
+}
+
+.site-frame--alternate-palette :is(.glass-button, .web-bottom-tabs a, .article-image, .article-share-button, .blog-tag, .internal-tool-card, .tool-carousel-control):focus-visible {
+  outline-color: var(--palette-accent);
+}
+
+.site-frame--monochrome .glass-button,
+.glass-button--monochrome {
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.06);
+}
+
+.site-frame--monochrome .web-bottom-tabs {
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.16);
+}
+
+.glass-button--monochrome:focus-visible {
+  outline-color: #000;
+}
+
+.glass-button--monochrome.glass-button--dark:focus-visible {
+  outline-color: #fff;
 }

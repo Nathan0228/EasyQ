@@ -474,6 +474,34 @@
       "retrievedFrom": "https://huggingface.co/datasets/nyuuzyou/svgrepo/resolve/main/svgrepo-MIT.jsonl.zst",
       "sourceSha256": "7f759aa96a1d0e756ad697a2e86c0dce7cd48106247dcc2e54ff2e68a102fae8",
       "localSha256": "b9e3085ef56204d2e85b8f8399e1bc64e9510492b3d23b90b05972f64352e22e"
+    },
+    {
+      "file": "easyq/zoom-in.svg",
+      "title": "Zoom in",
+      "svgRepoId": "349940",
+      "source": "https://www.svgrepo.com/svg/349940/zoom-in",
+      "downloadUrl": "https://www.svgrepo.com/download/349940/zoom-in.svg",
+      "collection": "feather-icons",
+      "license": "MIT",
+      "licenseOwner": "feathericons",
+      "retrievedFrom": "https://raw.githubusercontent.com/feathericons/feather/v4.29.2/icons/zoom-in.svg",
+      "retrievalNote": "SVG Repo download and show endpoints returned HTTP 402 DEPLOYMENT_DISABLED. Retrieved from the icon author's versioned repository.",
+      "sourceSha256": "a9ce220a9ecea75c623c9947ac47c88099852f17328d66e02326c280346e6ed6",
+      "localSha256": "1c4fc7321a82a095b5c3b713e5beb416a2d6d9a8a975939317d3815fdac66e2e"
+    },
+    {
+      "file": "easyq/zoom-out.svg",
+      "title": "Zoom out",
+      "svgRepoId": "349941",
+      "source": "https://www.svgrepo.com/svg/349941/zoom-out",
+      "downloadUrl": "https://www.svgrepo.com/download/349941/zoom-out.svg",
+      "collection": "feather-icons",
+      "license": "MIT",
+      "licenseOwner": "feathericons",
+      "retrievedFrom": "https://raw.githubusercontent.com/feathericons/feather/v4.29.2/icons/zoom-out.svg",
+      "retrievalNote": "SVG Repo download and show endpoints returned HTTP 402 DEPLOYMENT_DISABLED. Retrieved from the icon author's versioned repository.",
+      "sourceSha256": "878f22d4b1408fd5c3acdb4153acb111162696d472191fca92fdeb1eea66fa8b",
+      "localSha256": "d3ffa0cdc06a015c7f2628281a99919f5e5f431bfec10fa9c99964699e5e45ce"
     }
   ]
 }
